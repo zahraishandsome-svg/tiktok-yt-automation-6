@@ -23,6 +23,10 @@ channels:
     # same-topic clips (new, or used 15+ days ago) in original 9:16; no 4:3, no repost fallback.
     merge_long:
       max_clips: 3
+    # PRIVATE uploads (owner 2026-12-09: channel is monetized now). The API cannot switch
+    # monetization on, so videos go up Private; the owner turns monetization on and makes
+    # each one public himself (same as ch3). Never upload this channel public again.
+    privacy_status: private
     max_retry_days: 7
     shorts_max_seconds: 180
     # LONG VIDEOS ONLY — Shorts paused (owner, 2026-10-25; this channel only).
