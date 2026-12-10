@@ -41,6 +41,7 @@ from src.tiktok_downloader import download_video, get_profile_videos  # noqa: E4
 
 log = logging.getLogger("merge")
 MIN_TOTAL = 185          # a little over 180 s so YouTube never treats it as a Short
+SHORTS_FREE_FROM = "2026-12-10"   # short_upload.py daily Shorts from here on do not count as a use
 OLD_DAYS = 15            # owner: an already-used clip may be used again only after 15 days
 MIN_CLIP = 15            # ignore tiny clips
 MODEL = "claude-sonnet-5-5"
@@ -105,6 +106,8 @@ def last_use(con, channel_id):
             "WHERE channel_id=? AND status='uploaded'", (channel_id,)):
         if str(tid).startswith("repost:"):
             continue
+        if fmt == "short" and str(when) >= SHORTS_FREE_FROM:
+            continue        # daily Shorts (owner 2026-12-10) never block a clip for long videos
         note(str(tid), when)
         if yt:
             yt_to_tt[yt] = str(tid)

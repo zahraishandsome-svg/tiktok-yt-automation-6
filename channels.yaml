@@ -27,6 +27,10 @@ channels:
     # monetization on, so videos go up Private; the owner turns monetization on and makes
     # each one public himself (same as ch3). Never upload this channel public again.
     privacy_status: private
+    # ONE public Short a day as well (owner 2026-12-10): short_upload.py, run in the slot 2
+    # workflow after the long video. Alternates newest / most-viewed clip by day; clips used
+    # in long videos may go up as Shorts; never the same clip twice as a Short.
+    daily_short: true
     max_retry_days: 7
     shorts_max_seconds: 180
     # LONG VIDEOS ONLY — Shorts paused (owner, 2026-10-25; this channel only).

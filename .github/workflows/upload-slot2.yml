@@ -147,6 +147,18 @@ jobs:
           [ -s fonts/NotoSansJP.ttf ] || curl -fsSL --retry 3 --max-time 120 -o fonts/NotoSansJP.ttf "https://github.com/google/fonts/raw/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf" || true
           python merge_upload.py --channel channel_8 --slot 2 ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
 
+      - name: Daily Short (owner 2026-12-10)
+        if: always()
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          VERTEX_API_KEY: ${{ secrets.VERTEX_API_KEY }}
+          VERTEX_PROJECT: ${{ secrets.VERTEX_PROJECT }}
+          DB_PAGE_ID: channel_8
+        run: |
+          python short_upload.py --channel channel_8 ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+
       - name: AI thumbnail for new long videos
         # Claude watches the video, Vertex (Gemini) draws the scene, we add the Japanese
         # text; then thumbnails.set. Runs after the repost so a long repost gets one too.
