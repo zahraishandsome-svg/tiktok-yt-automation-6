@@ -342,8 +342,11 @@ def main():
             caption = anchor.get("title") or ""
         else:
             caption = (f"This video is a compilation (まとめ) of {len(chosen)} clips about: {topic}. "
-                       "Write a compilation-style title that covers the whole video (for example starting "
-                       "with 【まとめ】 or naming the shared moment), not just the first clip. "
+                       "Write a compilation-style title that covers the whole video, not just the first clip. "
+                       "START the title with the most surprising, funny or emotional concrete moment "
+                       "from these clips (a phone shows only the first ~20 Japanese characters, so the "
+                       "hook must be there). Put 【まとめ】 at the END of the title, never at the start "
+                       "(owner 2026-12-13). "
                        "Captions of the clips in playing order: "
                        + " / ".join(f"{n + 1}) {c.get('title') or ''}" for n, c in enumerate(chosen)))
         from src import ai_metadata
