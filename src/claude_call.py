@@ -4,7 +4,8 @@ Owner 2026-11-19: the Anthropic API key has no credit (the $100 credit came with
 owner is not buying this month), so the cloud uses the owner's $20 Claude subscription through the
 Claude Code CLI: GitHub secret CLAUDE_CODE_OAUTH_TOKEN (made once with `claude setup-token`).
 
-Order: subscription (CLAUDE_CODE_OAUTH_TOKEN + `claude` CLI) -> API key (ANTHROPIC_API_KEY) -> raise.
+Order (owner 2026-12-18, back on Max with the $100 API credit): API key (ANTHROPIC_API_KEY) FIRST ->
+subscription (CLAUDE_CODE_OAUTH_TOKEN + `claude` CLI) only as a fallback -> raise.
 Callers catch the error and fall back to a no-Claude path, so an upload is never blocked.
 Owner 2026-11-19: same models as on the API (Opus for plans/checks/picks, Sonnet for titles), no
 quality cuts, and NO upload without Claude: callers raise when this raises.
@@ -84,16 +85,16 @@ def structured(system, content, schema, model="claude-opus-5-5", max_tokens=8000
     if isinstance(content, str):
         content = [{"type": "text", "text": content}]
     errors = []
-    if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and _cli():
-        try:
-            return _via_subscription(system or "", content, schema, model, timeout, effort)
-        except Exception as exc:  # noqa: BLE001
-            errors.append(f"subscription: {exc}")
-            log.warning("claude subscription failed: %s", str(exc)[:300])
     if os.environ.get("ANTHROPIC_API_KEY"):
         try:
             return _via_api(system, content, schema, model, max_tokens, effort)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"api: {exc}")
             log.warning("claude api failed: %s", str(exc)[:300])
+    if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and _cli():
+        try:
+            return _via_subscription(system or "", content, schema, model, timeout, effort)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"subscription: {exc}")
+            log.warning("claude subscription failed: %s", str(exc)[:300])
     raise RuntimeError("no working Claude access: " + (" | ".join(errors) or "no token or key set"))
