@@ -343,16 +343,20 @@ def main():
         else:
             caption = (f"This video is a compilation (まとめ) of {len(chosen)} clips about: {topic}. "
                        "Write a compilation-style title that covers the whole video, not just the first clip. "
-                       "START the title with the most surprising, funny or emotional concrete moment "
-                       "from these clips (a phone shows only the first ~20 Japanese characters, so the "
-                       "hook must be there). Put 【まとめ】 at the END of the title, never at the start "
-                       "(owner 2026-12-13). "
+                       "ALWAYS START the title with 【まとめ】 (owner 2026-12-21: the channel did better with "
+                       "it at the start), exactly once, never at the end. Right after it write the most "
+                       "surprising, funny or appetising concrete moment from these clips, in the style of "
+                       "this channel's best titles: 【まとめ】コンビニのおでんとカレーから鉄板ラーメンまで！深夜の〆吸引🍜 / "
+                       "【まとめ】辛党の辛麺すすり！カップ麺から鬼ちゃんぽんまで🌶️ / "
+                       "【まとめ】尾道のビストロで昼ワイン！ほろ酔いで生牡蠣の山を完食🍷. "
                        "Captions of the clips in playing order: "
                        + " / ".join(f"{n + 1}) {c.get('title') or ''}" for n, c in enumerate(chosen)))
         from src import ai_metadata
         meta = ai_metadata.write(merged, caption, lang, a.channel, anchor["id"], db._get_db_path())
         if not meta:          # owner 2026-11-19: no Claude title -> no upload today (the retry slot tries again)
             raise RuntimeError("AI title/description failed - not uploading without Claude")
+        if len(chosen) > 1:   # owner 2026-12-21: 【まとめ】 always first, whatever Claude wrote
+            meta["title"] = "【まとめ】" + re.sub(r"\s*【まとめ】\s*", "", meta["title"]).strip()
         log.info("[%s] title: %s", a.channel, meta["title"])
 
         thumb, tplan, thow = make_thumbnail(con, a.channel, merged, caption, lang, meta["title"], work)
